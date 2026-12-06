@@ -58,7 +58,7 @@ $("communityBack").onclick=()=>{d.classList.add("hidden");$("communityListView")
 $("communityLike").onclick=async()=>{try{const r=await communityRequest("like",{id:p.id},"POST");communityMsg(r.message||"공감했습니다.");}catch(err){communityMsg(err.message)}};
 $("communityReport").onclick=async()=>{const reason=prompt("신고 사유를 입력해주세요.");if(!reason)return;try{await communityRequest("report",{id:p.id,reason},"POST");communityMsg("신고가 접수되었습니다.")}catch(err){communityMsg(err.message)}};
 $("communityDelete").onclick=async()=>{const password=prompt("게시글 작성 시 입력한 비밀번호를 입력해주세요.");if(!password)return;try{await communityRequest("delete",{id:p.id,password},"POST");communityMsg("게시글이 삭제되었습니다.");d.classList.add("hidden");$("communityListView").classList.remove("hidden");loadCommunity()}catch(err){communityMsg(err.message)}};
-$("communityCommentForm").onsubmit=async ev=>{ev.preventDefault();try{await communityRequest("comment",{id:p.id,nickname:$("commentNick").value,password:$("commentPass").value,body:$("commentBody").value},"POST");communityMsg("댓글을 등록했습니다.");$("communityPosts").dispatchEvent(new CustomEvent("click"));loadCommunity()}catch(err){communityMsg(err.message)}};
+$("communityCommentForm").onsubmit=async ev=>{ev.preventDefault();try{await communityRequest("comment",{id:p.id,nickname:$("commentNick").value,password:$("commentPass").value,body:$("commentBody").value},"POST");communityMsg("댓글을 등록했습니다. 목록으로 돌아갑니다.");$("communityDetail").classList.add("hidden");$("communityListView").classList.remove("hidden");loadCommunity()}catch(err){communityMsg(err.message)}};
 }catch(err){communityMsg(err.message)}});
 const communityTab=document.querySelector('[data-tab="community"]');communityTab.addEventListener("click",loadCommunity);
 </script></body></html>
