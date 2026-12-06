@@ -33,7 +33,7 @@ export async function onRequest({ request, env }) {
       sido: String(row.sido_cd || ''),
       sgg: String(row.sgg_cd || ''),
       umd: String(row.umd_cd || '')
-    })).filter(row => /^\\d{10}$/.test(row.code) && row.name);
+    })).filter(row => /^\d{10}$/.test(row.code) && row.name);
     if (!regions.length) return Response.json({ error: '지역코드 목록이 비어 있습니다. API 응답 형식을 확인해주세요.' }, { status: 502, headers: cors });
     return Response.json({ ok: true, regions }, { headers: { ...cors, 'Cache-Control': 'public, max-age=86400' } });
   } catch (error) {
