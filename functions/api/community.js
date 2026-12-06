@@ -37,6 +37,14 @@ export async function onRequest({request,env}){
     await env.DB.prepare("INSERT INTO community_posts(id,category,nickname,title,body,password_salt,password_hash,created_at,views,hidden) VALUES(?,?,?,?,?,?,?,?,0,0)").bind(postId,category,nickname,title,content,salt,pw,new Date().toISOString()).run();
     return json({ok:true,id:postId});
    }
+   if(action==="edit"){
+    const postId=clean(b.id,40),password=String(b.password||""),title=clean(b.title,80),content=clean(b.body,5000),category=clean(b.category,30);
+    if(title.length<4||content.length<10||!categories.includes(category))return json({ok:false,error:"제목·내용·게시판을 확인해주세요."},400);
+    if(hasAbuse(title+" "+content))return json({ok:false,error:"욕설·비방 표현은 금지되어 있습니다. 내용을 수정해주세요."},400);
+    const p=await env.DB.prepare("SELECT password_salt,password_hash FROM community_posts WHERE id=? AND hidden=0").bind(postId).first();
+    if(!p||!password||await hash(password,p.password_salt)!==p.password_hash)return json({ok:false,error:"비밀번호가 일치하지 않습니다."},403);
+    await env.DB.prepare("UPDATE community_posts SET category=?,title=?,body=? WHERE id=?").bind(category,title,content,postId).run();return json({ok:true});
+   }
    if(action==="comment"){
     const postId=clean(b.id,40),nickname=clean(b.nickname,20),content=clean(b.body,1200),password=String(b.password||"");
     if(nickname.length<2||content.length<2||content.length>1200||password.length<8)return json({ok:false,error:"닉네임·댓글·8자 이상의 비밀번호를 확인해주세요."},400);
